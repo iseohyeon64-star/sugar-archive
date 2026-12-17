@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>SUGAR ARCHIVE SYSTEM</title>
+<meta name="claude:search" content="지구의 당분 표본 22종을 보여주는 외계 아카이브 화면. 하단 랙의 칩을 장치로 끌어다 놓거나 클릭하면 중앙 홀로그램에 별사탕이 떠오르고 표본 기록이 나타난다. 첫 칩은 외계어로 나왔다가 한글과 영어로 번역된다. 어두운 남색 바탕의 청록색 네온 SF 인터페이스.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage" class="off">
+  <img class="lay" src="assets/ui/bg.webp" alt="" style="left:0;top:0;width:1920px;height:1080px">
+  <img id="platform" class="lay" src="assets/ui/platform.webp" alt="" style="left:380px;top:540px;width:1160px;height:350px">
+  <img id="beam" class="lay" src="assets/ui/beam.webp" alt="" style="left:680px;top:100px;width:560px;height:630px">
+  <img id="target" class="lay" src="assets/ui/target.webp" alt="" style="left:680px;top:170px;width:560px;height:520px">
+  <div id="aura"></div>
+  <div id="core"></div>
+  <canvas id="holo" role="img" aria-label="별사탕 홀로그램"></canvas>
+
+  <div class="sys" style="left:100px" data-label="SUGAR ARCHIVE SYSTEM"></div>
+  <div class="sys" style="right:100px" id="status"></div>
+  <h1 id="title" aria-live="polite"></h1>
+
+  <div class="pn" style="--t:90px;--m:245px;--b:400px"><img class="lay" src="assets/ui/panel-0.webp" alt="" style="left:40px;top:90px;width:556px;height:310px">
+  <section id="p0" aria-label="원물 정보">
+    <img id="raw" alt="">
+    <div><h2 id="name"></h2><p id="desc" class="t"></p></div>
+  </section></div>
+
+  <div class="pn" style="--t:360px;--m:520px;--b:680px;--d:.08s"><img class="lay" src="assets/ui/panel-1.webp" alt="" style="left:26px;top:360px;width:570px;height:320px">
+  <section id="p1" aria-label="표본 분석">
+    <h2 data-label="01 / SPECIMEN ANALYSIS"></h2>
+    <div class="row"><h3 data-label="STAR CANDY APPEARANCE"></h3><p id="look" class="t"></p></div>
+    <div class="row"><h3 data-label="TASTE AND SENSES"></h3><p id="taste" class="t"></p></div>
+    <div class="row"><h3 data-label="DISCOVERY RECORD"></h3><p id="found" class="t"></p></div>
+  </section></div>
+
+  <div class="pn" style="--t:90px;--m:245px;--b:400px;--d:.12s"><img class="lay" src="assets/ui/panel-2.webp" alt="" style="left:1324px;top:90px;width:556px;height:310px">
+  <section id="p2" aria-label="에너지 신호">
+    <h2 data-label="02 / ENERGY SIGNAL"></h2>
+    <canvas id="wave"></canvas>
+    <span id="sig"></span><span id="kind"></span>
+  </section></div>
+
+  <div class="pn" style="--t:360px;--m:520px;--b:680px;--d:.2s"><img class="lay" src="assets/ui/panel-3.webp" alt="" style="left:1324px;top:360px;width:570px;height:320px">
+  <section id="p3" aria-label="정제 데이터">
+    <h2 data-label="03 / REFINEMENT DATA"></h2>
+    <div class="stat" style="top:468px"><span data-label="SUGAR DENSITY"></span><div><b id="v0"></b><i><u id="b0"></u></i></div></div>
+    <div class="stat" style="top:508px"><span data-label="STABILITY"></span><div><b id="v1"></b><i><u id="b1"></u></i></div></div>
+    <div class="stat" style="top:548px"><span data-label="RAWNESS / 원물도"></span><div><b id="v2"></b><i><u id="b2"></u></i></div></div>
+    <div class="stat" style="top:588px"><span data-label="RATING"></span></div>
+    <em id="grade"></em>
+  </section></div>
+
+  <div class="pn" style="--t:650px;--m:773px;--b:896px;--d:.28s"><img class="lay" src="assets/ui/panel-4.webp" alt="" style="left:1352px;top:650px;width:532px;height:246px">
+  <section id="p4" aria-label="채집자 메모">
+    <h2 data-label="Investigator's Memo"></h2>
+    <p id="memo" class="t"></p>
+  </section></div>
+
+  <div id="dock">
+    <img class="lay" src="assets/ui/dock.webp" alt="" style="left:0;top:640px;width:640px;height:260px">
+    <svg id="ghost" viewBox="0 0 104 160" aria-hidden="true"><path d="M15 0H95L104 9.3V146L90 160H8L0 153V15.8Z"/><g><path d="M34 34l16 14 16-14"/><path d="M34 54l16 14 16-14"/><path d="M34 74l16 14 16-14"/></g></svg>
+    <div id="slot"><img id="docked" alt="" draggable="false"></div>
+    <svg id="lit" viewBox="0 0 640 260" aria-hidden="true">
+      <path class="wide" d="M444 210C500 212 486 132 520 142S540 102 566 97"/><path class="wire" pathLength="100" d="M444 210C500 212 486 132 520 142S540 102 566 97"/><path class="pulse" pathLength="100" d="M444 210C500 212 486 132 520 142S540 102 566 97"/>
+      <path class="lip" d="M174 174H326"/><path class="ico" d="M364 209L378 196L392 209ZM364 214H392V219H364Z"/><rect x="556" y="93" width="24" height="5"/>
+      <g class="led"><circle cx="86" cy="209" r="4.5"/><circle cx="103" cy="209" r="4.5"/><circle cx="120" cy="209" r="4.5"/><circle cx="137" cy="209" r="4.5"/></g>
+    </svg>
+    <button id="eject" type="button" aria-label="칩 분리" disabled></button>
+  </div>
+
+  <div id="rail">
+    <img class="lay" src="assets/ui/rail-back.webp" alt="" style="left:0;top:884px;width:1920px;height:196px">
+    <div id="view"><div id="strip"><img class="lay" src="assets/ui/slots.webp" alt="" draggable="false"></div></div>
+    <img class="lay" src="assets/ui/rail-front.webp" alt="" style="left:0;top:884px;width:1920px;height:196px">
+    <div id="pview"><div id="plates"><img class="lay" src="assets/ui/plates.webp" alt=""><div id="mark"></div></div></div>
+    <button class="nav" id="prev" type="button" aria-label="이전 칩 보기" style="left:50px"></button>
+    <button class="nav" id="next" type="button" aria-label="다음 칩 보기" style="left:1768px"></button>
+    <div id="index" aria-hidden="true"></div>
+  </div>
+  <div id="air"></div>
+</main>
+<p id="turn">기기를 가로로 돌리면 더 크게 볼 수 있어요.</p>
+<script src="data.js"></script>
+<script src="assets/meta.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
