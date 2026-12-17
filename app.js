@@ -9,7 +9,10 @@ const SET = {
   floatSeconds: 4.6,   // 한 번 떠다니는 시간(초)
   glitchEvery: [5, 9], // 치직거리는 간격(초): 이 사이에서 매번 무작위
   signalSeconds: 4.8,  // 에너지 신호의 틈이 화면을 한 번 지나가는 시간(초): 작을수록 빠르다
-  glitchPower: 1,      // 치직 세기: 0이면 끔, 2면 두 배
+  glitchPower: 1,
+  coverChips: false,   // true: 표지에서 칩 22개가 제목 둘레를 돈다
+  coverSpin: 60,       // 표지에서 칩이 한 바퀴 도는 시간(초)
+  fullscreenOnStart: false, // true: PRESS START를 누르면 전체 화면으로      // 치직 세기: 0이면 끔, 2면 두 배
 };
 
 const $ = id => document.getElementById(id);
@@ -271,7 +274,7 @@ function moveRail() {
 $('prev').onclick = () => slide(goal + PITCH * 4); $('next').onclick = () => slide(goal - PITCH * 4);
 $('index').onpointerdown = e => { const i = clamp(Math.floor((at(e).x - 436) / 48), 0, N - 1); slide(816 - 62 - i * PITCH); };
 stage.addEventListener('wheel', e => { if (at(e).y > 880) { e.preventDefault(); slide(goal - (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) / scale); } }, { passive: false });
-addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const d = e.key === 'ArrowRight' ? 1 : -1, i = chips.indexOf(document.activeElement); if (i < 0) return slide(goal - d * PITCH); let j = i + d; if (j === active) j += d; chips[j]?.focus(); } if (e.key === 'Escape' && active >= 0) eject(); });
+addEventListener('keydown', e => { if (covered) return; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const d = e.key === 'ArrowRight' ? 1 : -1, i = chips.indexOf(document.activeElement); if (i < 0) return slide(goal - d * PITCH); let j = i + d; if (j === active) j += d; chips[j]?.focus(); } if (e.key === 'Escape' && active >= 0) eject(); });
 
 /* ===== 끌어다 놓기와 클릭 ===== */
 let active = -1, busy = false, drag = null;
@@ -350,16 +353,46 @@ $('eject').onclick = () => eject();
 /* ===== 시작 ===== */
 let nudge = 0;
 setInterval(() => { // 대기 중에는 칩이 하나씩 들썩여서 집어 보라고 알려준다
-  if (active >= 0 || busy || drag || calm || document.hidden) return;
+  if (covered || active >= 0 || busy || drag || calm || document.hidden) return;
   const vis = chips.filter((b, i) => { const x = i * PITCH + 62 + goal; return x > 90 && x < 1500; }), b = vis[(nudge += 2) % vis.length];
   b?.classList.add('nudge'); setTimeout(() => b?.classList.remove('nudge'), 420);
 }, 1900);
-function tick(now) { moveRail(); holo.draw(now); wave.draw(now); requestAnimationFrame(tick); }
+/* ===== 표지 ===== */
+let covered = true;
+for (let i = 0; i < 26; i++) { const m = document.createElement('i'), u = Math.random() * 2 - 1; m.style.left = 960 + u * 90 + 'px'; m.style.setProperty('--dx', u * 300 + 'px'); m.style.animationDelay = -Math.random() * 4 + 's'; m.style.animationDuration = 3 + Math.random() * 2.5 + 's'; $('motes').append(m); } // 장치에서 떠오르는 빛 입자
+const orbit = !SET.coverChips ? [] : CHIPS.map(c => { const i = new Image(); i.src = `assets/chips/${c.id}.webp`; i.alt = ''; i.draggable = false; $('orbit').append(i); return i; });
+function drawCover(now) { // 칩 22개가 제목 둘레를 천천히 돈다
+  const t = calm ? 0 : now / 1000 / SET.coverSpin * Math.PI * 2;
+  orbit.forEach((im, i) => {
+    const a = t + i / N * Math.PI * 2, z = (Math.sin(a) + 1) / 2, s = .5 + z * .55;
+    const x = 960 + Math.cos(a) * 760 - 48, y = 520 + Math.sin(a) * 170 - 69 - z * 6;
+    im.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`;
+    im.style.opacity = (.16 + z * .7).toFixed(2); im.style.zIndex = z > .55 ? 2 : 0; im.style.filter = z < .4 ? 'blur(2px)' : '';
+  });
+}
+let pressT = 0;
+function pressText() { // PRESS START가 외계어와 영어로 번갈아 바뀐다
+  const p = $('press'), al = !p.classList.contains('al'); p.classList.toggle('al', al);
+}
+async function begin() {
+  if (!covered || $('cover').classList.contains('go')) return;
+  if (SET.fullscreenOnStart) document.documentElement.requestFullscreen?.().catch(() => {});
+  clearInterval(pressT); $('cover').classList.add('go');
+  const L = ['SUGAR ARCHIVE SYSTEM', 'LOADING SPECIMENS <b>22 / 22</b>', 'CALIBRATING HOLOGRAM', 'LINK ESTABLISHED'];
+  for (const l of L) { const li = document.createElement('li'); li.innerHTML = l; $('boot').append(li); if (!calm) await wait(280); }
+  if (!calm) await wait(700);
+  $('cover').classList.add('gone'); covered = false; if (!calm) await wait(500); $('cover').remove();
+}
+$('start').onclick = begin;
+addEventListener('keydown', e => { if (covered && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey) { if (e.key === ' ' || e.key === 'Enter') e.preventDefault(); begin(); } });
+
+function tick(now) { if (covered) drawCover(now); moveRail(); holo.draw(now); wave.draw(now); requestAnimationFrame(tick); }
 addEventListener('resize', fit);
 (async () => {
   fit(); await Promise.all([document.fonts.load('500 20px Pretendard', '가A'), document.fonts.load('20px "Alien Script"', 'A')]).catch(() => {});
   document.querySelectorAll('[data-label]').forEach(e => put(e, e.dataset.label)); put($('status'), 'CHIP 000 / STANDBY');
   stage.classList.add('ready'); requestAnimationFrame(tick);
+  if (!calm) pressT = setInterval(pressText, 1600);
   if (document.readyState !== 'complete') await new Promise(r => addEventListener('load', r));
   for (const c of CHIPS) await pack(c); // 나머지 이미지를 미리 받아 둔다
 })();

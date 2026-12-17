@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>SUGAR ARCHIVE SYSTEM</title>
-<meta name="claude:search" content="지구의 당분 표본 22종을 보여주는 외계 아카이브 화면. 하단 랙의 칩을 장치로 끌어다 놓거나 클릭하면 중앙 홀로그램에 별사탕이 떠오르고 표본 기록이 나타난다. 첫 칩은 외계어로 나왔다가 한글과 영어로 번역된다. 어두운 남색 바탕의 청록색 네온 SF 인터페이스.">
+<meta name="claude:search" content="지구의 당분 표본 22종을 보여주는 외계 아카이브 화면. PRESS START 표지로 시작한다. 하단 랙의 칩을 장치로 끌어다 놓거나 클릭하면 중앙 홀로그램에 별사탕이 떠오르고 표본 기록이 나타난다. 첫 칩은 외계어로 나왔다가 한글과 영어로 번역된다. 어두운 남색 바탕의 청록색 네온 SF 인터페이스.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -80,6 +80,20 @@
     <div id="index" aria-hidden="true"></div>
   </div>
   <div id="air"></div>
+  <div id="cover">
+    <div id="proj" aria-hidden="true">
+      <div id="cone"></div><div id="motes"></div>
+      <svg id="rings" viewBox="0 0 1920 1080"><ellipse class="r1" cx="960" cy="742" rx="300" ry="44"/><ellipse class="r2" cx="960" cy="742" rx="236" ry="34"/><ellipse class="r3" cx="960" cy="742" rx="150" ry="21"/><ellipse class="core" cx="960" cy="742" rx="96" ry="12"/></svg>
+    </div>
+    <div id="orbit" aria-hidden="true"></div>
+    <div id="mast">
+      <h1 id="ctitle" data-t="SUGAR ARCHIVE">SUGAR ARCHIVE</h1>
+      <p id="csub">당분 표본 도감</p>
+    </div>
+    <div id="sweep" aria-hidden="true"></div>
+    <button id="start" type="button" aria-label="시작하기"><span id="press">PRESS START</span></button>
+    <ol id="boot" aria-hidden="true"></ol>
+  </div>
 </main>
 <p id="turn">기기를 가로로 돌리면 더 크게 볼 수 있어요.</p>
 <script src="data.js"></script>
